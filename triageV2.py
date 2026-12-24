@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 
 # --- Rules you can change ---
 WINDOW = timedelta(minutes=10)  # failures must fall within this long of each other
+LONG_WINDOW = timedelta(hours=24) # failures over a long session of attempts
 HIGH, MEDIUM, LOW = 10, 5, 2    # failures needed before a successful login
 YEAR = 2026                     # these logs leave out the year
 
@@ -73,15 +74,22 @@ def triage(events, known):
     for ip, items in events.items():
         best = ("None", "Nothing unusual")
         recent = []  # times of failures still inside the window
+        long_recent = []
         for when, result, user in sorted(items):
             recent = [t for t in recent if when - t <= WINDOW]
+            long_recent = [t for t in long_recent if when - t <= LONG_WINDOW]
             if result == "Failed":
                 recent.append(when)
+                long_recent.append(when)
                 # Many failures and no login: an attack that hasn't worked yet
                 found = ("Medium", f"{len(recent)} failures, no login") if len(recent) >= HIGH else best
             else:
                 found = score(len(recent), user, ip, known)
+                new_ip = known[user] and ip not in known[user]
+                if len(long_recent) >= HIGH and new_ip:
+                    found = ("High", f"{len(long_recent)} failures in 24 hours, then {user} logged in from a new IP")
                 recent = []
+                long_recent = []
             if LEVELS.index(found[0]) >= LEVELS.index(best[0]) and found[0] != "None":
                 best = found
         results[ip] = best
