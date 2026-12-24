@@ -1,0 +1,12 @@
+ip,level,why
+203.0.113.5,High,brute force that worked
+203.0.113.9,High,brute force hidden in repeated messages
+198.51.100.20,Medium,brute force that has not worked
+198.51.100.31,Medium,focused guessing that worked
+192.0.2.10,Low,"known address, mistyped password"
+192.0.2.11,Low,"known address, forgot a new password"
+198.51.100.44,Medium,few failures but a new address
+192.0.2.12,None,normal login
+192.0.2.13,None,one typo
+203.0.113.77,High,slow brute force that worked
+192.0.2.50,Low,"shared office address, several people with typos"
