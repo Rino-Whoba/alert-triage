@@ -9,7 +9,7 @@ It only recommends next steps. It never blocks an IP or changes an account.
 import csv
 import re
 import sys
-from collections import defaultdict
+from collections import defaultdict, Counter
 from datetime import datetime, timedelta
 
 # --- Rules you can change ---
@@ -76,11 +76,11 @@ def triage(events, known):
         recent = []  # times of failures still inside the window
         long_recent = []
         for when, result, user in sorted(items):
-            recent = [t for t in recent if when - t <= WINDOW]
-            long_recent = [t for t in long_recent if when - t <= LONG_WINDOW]
+            recent = [(t, u) for t, u in recent if when - t <= WINDOW]
+            long_recent = [(t, u) for t, u in long_recent if when - t <= LONG_WINDOW]
             if result == "Failed":
-                recent.append(when)
-                long_recent.append(when)
+                recent.append((when, user))
+                long_recent.append((when, user))
                 # Many failures and no login: an attack that hasn't worked yet
                 found = ("Medium", f"{len(recent)} failures, no login") if len(recent) >= HIGH else best
             else:
@@ -88,8 +88,12 @@ def triage(events, known):
                 new_ip = known[user] and ip not in known[user]
                 if len(long_recent) >= HIGH and new_ip:
                     found = ("High", f"{len(long_recent)} failures in 24 hours, then {user} logged in from a new IP")
-                recent = []
-                long_recent = []
+                tabs = Counter(u for t, u in recent)
+                all_usual = all(ip in known[u] for u in tabs)
+                if found[0] == "Medium" and all_usual and max(tabs.values()) < MEDIUM:
+                    found = ("Low", f"{len(recent)} failures by {len(tabs)} people at their usual IP")
+                recent = [(t, u) for t, u in recent if u != user]
+                long_recent = [(t, u) for t, u in long_recent if u != user]
             if LEVELS.index(found[0]) >= LEVELS.index(best[0]) and found[0] != "None":
                 best = found
         results[ip] = best

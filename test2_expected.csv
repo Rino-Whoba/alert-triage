@@ -1,0 +1,13 @@
+ip,level,why
+192.0.2.70,Medium,insider guesses at Hana and logs in as Gus partway through
+192.0.2.71,Low,"shared office, six people with one typo each"
+203.0.113.40,Medium,"outsider tries five stolen logins, one works"
+203.0.113.41,High,"exactly 10 quick failures, then in"
+203.0.113.42,High,slow attack that runs past midnight
+198.51.100.60,Medium,"traveler on hotel wifi, two typos before each login"
+192.0.2.72,Low,"forgetful person at their usual address, spread over a day"
+192.0.2.73,None,normal logins all day
+198.51.100.61,Medium,guessing at accounts that do not exist
+203.0.113.43,Medium,"one guess each at eight people, no login"
+192.0.2.74,Low,phone with an old saved password keeps retrying
+198.51.100.62,Medium,"new hire with no usual address on file, slow guessing that worked"
