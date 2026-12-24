@@ -47,7 +47,7 @@ These scores use the corrected label for one set 2 case (see below). The tests a
 
 ## How it was built
 
-I wrote the first severity rules and came up with using a long and a short window. An AI assistant (Claude) helped write the framework for version 1 of the code and generate the sample log data to test it on. It also helped me work out the code for later versions.
+I wrote the severity rules and came up with using a long and a short window. An AI assistant (Claude) wrote version 1 of the code from my rules, along with most of the test data, and helped with the code for later versions. I tested each version, chose what to fix, and wrote the test where a password spray succeeds.
 
 ## What I changed and why
 
